@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="fa-solid fa-ticket text-primary me-2"></i>حجوزاتي النشطة (Boarding Passes)</h2>
+        <a href="{{ url_for('bookings.my_cancellations') }}" class="btn btn-outline-danger">
+            <i class="fa-solid fa-ban me-1"></i>الانتقال إلى سجل الإلغاءات
+        </a>
+    </div>
+
+    {% for b in bookings %}
+    {% set total_val = b.total_price | float %}
+    {% set refund_val = total_val * 0.85 %}
+    <div class="boarding-pass p-4 mb-4">
+        <div class="row align-items-center">
+            <div class="col-md-8">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <span class="badge bg-primary fs-6">{{ b.airline_name }} - {{ b.flight_number }}</span>
+                    <span class="badge bg-dark fs-6">PNR: {{ b.booking_reference }}</span>
+                </div>
+                <div class="row my-3 text-center bg-light p-3 rounded-3">
+                    <div class="col-4">
+                        <h3 class="fw-bold mb-0">{{ b.origin_code }}</h3>
+                        <small class="text-muted">{{ b.origin_city }}</small>
+                    </div>
+                    <div class="col-4 d-flex flex-column justify-content-center">
+                        <i class="fa-solid fa-plane text-primary fs-3"></i>
+                        <small class="text-success fw-bold mt-1">{{ b.seat_class }}</small>
+                    </div>
+                    <div class="col-4">
+                        <h3 class="fw-bold mb-0">{{ b.dest_code }}</h3>
+                        <small class="text-muted">{{ b.dest_city }}</small>
+                    </div>
+                </div>
+                <div class="row small text-muted">
+                    <div class="col-md-4"><strong>المسافر:</strong> {{ b.passenger_name }}</div>
+                    <div class="col-md-4"><strong>الجواز:</strong> {{ b.passport_number }}</div>
+                    <div class="col-md-4"><strong>الإقلاع:</strong> {{ b.departure_time }}</div>
+                </div>
+            </div>
+
+            <div class="col-md-4 text-center border-start mt-3 mt-md-0">
+                <div class="text-muted small">رقم المقعد (SEAT)</div>
+                <div class="display-6 fw-bold text-primary my-1">{{ b.seat_number }}</div>
+                <div class="fw-bold text-success mb-3">المدفوع: {{ "%.2f"|format(total_val) }} ج.م</div>
+
+                <button type="button" class="btn btn-outline-danger btn-sm w-100" data-bs-toggle="modal" data-bs-target="#cancelModal{{ b.id }}">
+                    <i class="fa-solid fa-xmark me-1"></i>إلغاء الحجز واسترداد المبلغ
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal تأكيد الإلغاء وإدخال السبب -->
+    <div class="modal fade" id="cancelModal{{ b.id }}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form action="{{ url_for('bookings.cancel_booking', booking_id=b.id) }}" method="POST">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title">إلغاء الحجز رقم {{ b.booking_reference }}</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>سيتم نقل هذا الحجز إلى <strong>جدول الإلغاءات المستقل</strong> وإرجاع المقعد <strong>{{ b.seat_number }}</strong> متاحاً على الطائرة.</p>
+                        <div class="alert alert-warning small">
+                            سيتم استرداد <strong>85%</strong> من قيمة التذكرة ({{ "%.2f"|format(refund_val) }} ج.م).
+                        </div>
+                        <label class="form-label fw-bold">سبب الإلغاء:</label>
+                        <select name="cancellation_reason" class="form-select" required>
+                            <option value="تغيير موعد السفر">تغيير موعد السفر</option>
+                            <option value="ظروف طارئة">ظروف طارئة</option>
+                            <option value="حجز رحلة بديلة">حجز رحلة بديلة</option>
+                            <option value="أسباب أخرى">أسباب أخرى</option>
+                        </select>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">تراجع</button>
+                        <button type="submit" class="btn btn-danger">تأكيد الإلغاء النهائي</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info text-center py-5">
+        <h5>ليس لديك أي حجوزات نشطة حالياً.</h5>
+        <a href="{{ url_for('flights.search') }}" class="btn btn-primary mt-2">احجز رحلتك الأولى الآن</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

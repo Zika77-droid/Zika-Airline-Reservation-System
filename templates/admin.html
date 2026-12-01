@@ -1,0 +1,226 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5">
+    <h2 class="fw-bold mb-4"><i class="fa-solid fa-gauge-high text-warning me-2"></i>لوحة تحكم الإدارة (Zika Airlines Admin)</h2>
+
+    <!-- كروت الإحصائيات السريعة -->
+    <div class="row g-3 mb-4 text-center">
+        <div class="col-md-3">
+            <div class="card bg-primary text-white p-3 rounded-4 border-0 shadow-sm">
+                <h3 class="fw-bold mb-0">{{ flights|length }}</h3>
+                <small>الرحلات المجدولة</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-success text-white p-3 rounded-4 border-0 shadow-sm">
+                <h3 class="fw-bold mb-0">{{ bookings|length }}</h3>
+                <small>إجمالي الحجوزات</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-danger text-white p-3 rounded-4 border-0 shadow-sm">
+                <h3 class="fw-bold mb-0">{{ cancellations|length }}</h3>
+                <small>سجل الإلغاءات المستقل</small>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card bg-dark text-white p-3 rounded-4 border-0 shadow-sm">
+                <h3 class="fw-bold mb-0">{{ airports|length }}</h3>
+                <small>المطارات المسجلة</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- التابات المنفصلة -->
+    <ul class="nav nav-pills mb-4 bg-white p-2 rounded-3 shadow-sm" id="adminTabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-flights">إدارة الرحلات</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-airports">المطارات وشركات الطيران</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-bookings">جدول الحجوزات</button></li>
+        <li class="nav-item"><button class="nav-link text-danger fw-bold" data-bs-toggle="pill" data-bs-target="#tab-cancellations">جدول الإلغاءات المستقل</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- 1. إدارة الرحلات -->
+        <div class="tab-pane fade show active" id="tab-flights">
+            <div class="card p-4 border-0 shadow-sm rounded-4 mb-4">
+                <h5 class="fw-bold text-primary mb-3">+ إضافة رحلة طيران جديدة</h5>
+                <form action="{{ url_for('admin.add_flight') }}" method="POST" class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">رقم الرحلة</label>
+                        <input type="text" name="flight_number" class="form-control" required placeholder="MS-800">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">شركة الطيران</label>
+                        <select name="airline_id" class="form-select" required>
+                            {% for al in airlines %}<option value="{{ al.id }}">{{ al.airline_name }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label small fw-bold">الطائرة</label>
+                        <select name="aircraft_id" class="form-select" required>
+                            {% for ac in aircrafts %}<option value="{{ ac.id }}">{{ ac.model }} ({{ ac.registration_number }})</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">من مطار</label>
+                        <select name="origin_airport_id" class="form-select" required>
+                            {% for ap in airports %}<option value="{{ ap.id }}">{{ ap.city }} ({{ ap.airport_code }})</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">إلى مطار</label>
+                        <select name="destination_airport_id" class="form-select" required>
+                            {% for ap in airports %}<option value="{{ ap.id }}">{{ ap.city }} ({{ ap.airport_code }})</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">وقت الإقلاع</label>
+                        <input type="datetime-local" name="departure_time" class="form-control" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-bold">وقت الوصول</label>
+                        <input type="datetime-local" name="arrival_time" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small fw-bold">السعر الأساسي</label>
+                        <input type="number" step="0.01" name="base_price" class="form-control" required placeholder="7500">
+                    </div>
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">إضافة الرحلة</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>الرحلة</th>
+                            <th>الشركة</th>
+                            <th>المسار</th>
+                            <th>الإقلاع</th>
+                            <th>السعر</th>
+                            <th>المقاعد المتاحة</th>
+                            <th>إجراء</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in flights %}
+                        <tr>
+                            <td class="fw-bold">{{ f.flight_number }}</td>
+                            <td>{{ f.airline_name }}</td>
+                            <td>{{ f.origin_code }} &rarr; {{ f.dest_code }}</td>
+                            <td class="small">{{ f.departure_time }}</td>
+                            <td class="fw-bold text-primary">{{ "%.0f"|format(f.base_price) }} ج.م</td>
+                            <td>{{ f.available_seats }}</td>
+                            <td>
+                                <form action="{{ url_for('admin.delete_flight', flight_id=f.id) }}" method="POST">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">حذف</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 2. المطارات وشركات الطيران -->
+        <div class="tab-pane fade" id="tab-airports">
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card p-4 border-0 shadow-sm rounded-4">
+                        <h5 class="fw-bold text-primary mb-3">+ إضافة مطار جديد (Airports)</h5>
+                        <form action="{{ url_for('admin.add_airport') }}" method="POST" class="row g-2">
+                            <div class="col-4"><input type="text" name="airport_code" class="form-control" placeholder="كود (JFK)" maxlength="5" required></div>
+                            <div class="col-8"><input type="text" name="airport_name" class="form-control" placeholder="اسم المطار" required></div>
+                            <div class="col-6"><input type="text" name="city" class="form-control" placeholder="المدينة" required></div>
+                            <div class="col-6"><input type="text" name="country" class="form-control" placeholder="الدولة" required></div>
+                            <div class="col-12"><button type="submit" class="btn btn-primary w-100 mt-2">حفظ المطار</button></div>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card p-4 border-0 shadow-sm rounded-4">
+                        <h5 class="fw-bold text-success mb-3">+ إضافة شركة طيران (Airlines)</h5>
+                        <form action="{{ url_for('admin.add_airline') }}" method="POST" class="row g-2">
+                            <div class="col-4"><input type="text" name="airline_code" class="form-control" placeholder="كود (LH)" maxlength="5" required></div>
+                            <div class="col-8"><input type="text" name="airline_name" class="form-control" placeholder="اسم الشركة" required></div>
+                            <div class="col-12"><input type="text" name="country" class="form-control" placeholder="الدولة" required></div>
+                            <div class="col-12"><button type="submit" class="btn btn-success w-100 mt-2">حفظ الشركة</button></div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. جدول الحجوزات -->
+        <div class="tab-pane fade" id="tab-bookings">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>PNR</th>
+                            <th>المستخدم</th>
+                            <th>المسافر</th>
+                            <th>الرحلة</th>
+                            <th>المقعد</th>
+                            <th>الحالة</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in bookings %}
+                        <tr>
+                            <td class="fw-bold">{{ b.booking_reference }}</td>
+                            <td>{{ b.user_name }}</td>
+                            <td>{{ b.passenger_name }}</td>
+                            <td>{{ b.flight_number }}</td>
+                            <td>{{ b.seat_number }} ({{ b.seat_class }})</td>
+                            <td>
+                                {% if b.booking_status == 'Confirmed' %}
+                                    <span class="badge bg-success">مؤكد</span>
+                                {% else %}
+                                    <span class="badge bg-danger">ملغي</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- 4. جدول الإلغاءات المستقل -->
+        <div class="tab-pane fade" id="tab-cancellations">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                <table class="table table-hover align-middle mb-0 text-center">
+                    <thead class="table-danger">
+                        <tr>
+                            <th>ID</th>
+                            <th>PNR</th>
+                            <th>المستخدم</th>
+                            <th>الرحلة</th>
+                            <th>سبب الإلغاء</th>
+                            <th>المبلغ المسترد</th>
+                            <th>التاريخ</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in cancellations %}
+                        <tr>
+                            <td>#{{ c.id }}</td>
+                            <td class="fw-bold">{{ c.booking_reference }}</td>
+                            <td>{{ c.user_name }}</td>
+                            <td>{{ c.flight_number }}</td>
+                            <td class="text-danger fw-bold">{{ c.cancellation_reason }}</td>
+                            <td class="text-success fw-bold">{{ "%.2f"|format(c.refund_amount) }} ج.م</td>
+                            <td class="small">{{ c.cancelled_at }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

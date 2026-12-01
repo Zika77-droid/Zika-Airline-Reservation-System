@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5">
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card shadow border-0 p-4 rounded-4">
+                <h4 class="fw-bold text-primary mb-3">
+                    <i class="fa-solid fa-chair me-2"></i>اختر مقعدك على الطائرة
+                </h4>
+                <div class="alert alert-info small">
+                    <strong>الرحلة:</strong> {{ flight.flight_number }} ({{ flight.airline_name }})<br>
+                    <strong>المسار:</strong> {{ flight.origin_city }} ({{ flight.origin_code }}) <i class="fa-solid fa-arrow-left mx-1"></i> {{ flight.dest_city }} ({{ flight.dest_code }})<br>
+                    <strong>الطائرة:</strong> {{ flight.aircraft_model }}
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 mb-3 small fw-bold">
+                    <span><span class="badge bg-primary">&nbsp;&nbsp;</span> متاح</span>
+                    <span><span class="badge bg-success">&nbsp;&nbsp;</span> اختيارك</span>
+                    <span><span class="badge bg-danger">&nbsp;&nbsp;</span> محجوز</span>
+                </div>
+
+                <div class="airplane-cabin">
+                    <div class="text-center text-muted small fw-bold mb-3">مقدمة الطائرة (Cockpit)</div>
+                    <div class="seat-grid">
+                        {% set rows = ['1', '2', '3', '4', '5', '6'] %}
+                        {% set cols = ['A', 'B', 'C', 'D'] %}
+                        {% for r in rows %}
+                            {% for c in cols %}
+                                {% if c == 'C' %}
+                                    <div class="text-muted small d-flex align-items-center">{{ r }}</div>
+                                {% endif %}
+                                {% set seat_id = r + c %}
+                                {% if seat_id in booked_seats %}
+                                    <button type="button" class="seat-btn booked" disabled title="محجوز">{{ seat_id }}</button>
+                                {% else %}
+                                    <button type="button" class="seat-btn" onclick="selectSeat('{{ seat_id }}', this)">{{ seat_id }}</button>
+                                {% endif %}
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow border-0 p-4 rounded-4 h-100">
+                <h4 class="fw-bold text-dark mb-3">
+                    <i class="fa-solid fa-passport text-primary me-2"></i>بيانات المسافر والتذكرة
+                </h4>
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">اسم المسافر (كما في جواز السفر)</label>
+                        <input type="text" name="passenger_name" class="form-control" required value="{{ session.get('user_name', '') }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">رقم جواز السفر (Passport Number)</label>
+                        <input type="text" name="passport_number" class="form-control" required placeholder="A12345678">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">المقعد المختار</label>
+                        <input type="text" id="selected_seat_input" name="seat_number" class="form-control fw-bold text-success fs-5" readonly required placeholder="اضغط على مقعد من الخريطة">
+                    </div>
+
+                    {% set p = flight.base_price | float %}
+                    {% set p_bus = p * 1.5 %}
+                    <div class="mb-4">
+                        <label class="form-label fw-bold">درجة السفر (Class)</label>
+                        <select name="seat_class" id="seat_class" class="form-select" onchange="updatePrice()">
+                            <option value="Economy" data-price="{{ p }}">الدرجة السياحية (Economy) - {{ "%.0f"|format(p) }} ج.م</option>
+                            <option value="Business" data-price="{{ p_bus }}">درجة رجال الأعمال (Business) - {{ "%.0f"|format(p_bus) }} ج.م</option>
+                        </select>
+                    </div>
+
+                    <div class="p-3 bg-light rounded-3 mb-4 d-flex justify-content-between align-items-center">
+                        <span class="fw-bold">الإجمالي المستحق:</span>
+                        <span class="fs-4 fw-bold text-primary" id="total_price_display">{{ "%.2f"|format(p) }} ج.م</span>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100">
+                        <i class="fa-solid fa-check-circle me-2"></i>تأكيد الحجز وإصدار التذكرة
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function selectSeat(seatId, btn) {
+        document.querySelectorAll('.seat-btn.selected').forEach(el => el.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('selected_seat_input').value = seatId;
+    }
+    function updatePrice() {
+        const select = document.getElementById('seat_class');
+        const price = parseFloat(select.options[select.selectedIndex].getAttribute('data-price'));
+        document.getElementById('total_price_display').innerText = price.toFixed(2) + ' ج.م';
+    }
+</script>
+{% endblock %}

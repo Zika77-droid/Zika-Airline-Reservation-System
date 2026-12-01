@@ -1,0 +1,148 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap');
+
+:root {
+    --primary: #0f4c81;
+    --secondary: #00a8e8;
+    --accent: #f59e0b;
+    --dark: #0b132b;
+    --light: #f4f7fb;
+    --danger: #dc2626;
+    --success: #16a34a;
+}
+
+body {
+    font-family: 'Cairo', sans-serif;
+    background-color: var(--light);
+    color: #1e293b;
+    margin: 0;
+    padding: 0;
+    direction: rtl;
+}
+
+.navbar {
+    background: linear-gradient(135deg, var(--dark), var(--primary)) !important;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.navbar-brand {
+    font-weight: 800;
+    font-size: 1.5rem;
+    color: #fff !important;
+}
+
+.hero-section {
+    background: linear-gradient(rgba(11, 19, 43, 0.78), rgba(15, 76, 129, 0.85)),
+                url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1600&q=80') center/cover;
+    color: white;
+    padding: 70px 0 90px;
+    border-bottom-left-radius: 30px;
+    border-bottom-right-radius: 30px;
+}
+
+.search-box {
+    background: white;
+    color: #1e293b;
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+    margin-top: 30px;
+}
+
+.flight-card {
+    background: white;
+    border-radius: 16px;
+    border: none;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    overflow: hidden;
+}
+
+.flight-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(15, 76, 129, 0.15);
+}
+
+.route-badge {
+    background: #e0f2fe;
+    color: var(--primary);
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+}
+
+/* خريطة مقاعد الطائرة */
+.airplane-cabin {
+    background: #fff;
+    border: 3px solid #cbd5e1;
+    border-radius: 40px 40px 15px 15px;
+    padding: 25px 20px;
+    max-width: 340px;
+    margin: 0 auto;
+    box-shadow: inset 0 10px 20px rgba(0,0,0,0.04);
+}
+
+.seat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr) 25px repeat(2, 1fr);
+    gap: 10px;
+    justify-items: center;
+}
+
+.seat-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    border: 2px solid var(--primary);
+    background: #eff6ff;
+    color: var(--primary);
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.seat-btn:hover:not(.booked) {
+    background: var(--secondary);
+    color: white;
+}
+
+.seat-btn.selected {
+    background: var(--success);
+    border-color: var(--success);
+    color: white;
+    transform: scale(1.08);
+}
+
+.seat-btn.booked {
+    background: #fee2e2;
+    border-color: var(--danger);
+    color: var(--danger);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* تذكرة الصعود Boarding Pass */
+.boarding-pass {
+    background: white;
+    border-radius: 18px;
+    border-right: 8px solid var(--primary);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    position: relative;
+}
+
+.btn-primary {
+    background-color: var(--primary);
+    border-color: var(--primary);
+    font-weight: 600;
+}
+
+.btn-primary:hover {
+    background-color: #09355c;
+}
+
+footer {
+    background: var(--dark);
+    color: #94a3b8;
+    padding: 25px 0;
+    margin-top: 60px;
+}

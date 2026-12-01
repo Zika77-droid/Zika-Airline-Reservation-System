@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-danger"><i class="fa-solid fa-ban me-2"></i>سجل الإلغاءات والاسترداد (Cancellations)</h2>
+            <p class="text-muted mb-0">قسم مستقل يعرض كافة التذاكر الملغاة والمبالغ المستردة من جدول <code>cancellations</code></p>
+        </div>
+        <a href="{{ url_for('bookings.my_bookings') }}" class="btn btn-outline-primary">العودة لحجوزاتي النشطة</a>
+    </div>
+
+    <div class="card shadow border-0 rounded-4 overflow-hidden">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>رقم الإلغاء</th>
+                        <th>مرجع الحجز (PNR)</th>
+                        <th>الرحلة والمسار</th>
+                        <th>المسافر والمقعد</th>
+                        <th>سبب الإلغاء</th>
+                        <th>السعر الأصلي</th>
+                        <th>المبلغ المسترد (85%)</th>
+                        <th>تاريخ الإلغاء</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in cancellations %}
+                    <tr>
+                        <td class="fw-bold">#{{ c.id }}</td>
+                        <td><span class="badge bg-secondary">{{ c.booking_reference }}</span></td>
+                        <td>
+                            <strong>{{ c.flight_number }}</strong><br>
+                            <small class="text-muted">{{ c.origin_code }} &rarr; {{ c.dest_code }}</small>
+                        </td>
+                        <td>{{ c.passenger_name }} <span class="badge bg-light text-dark">{{ c.seat_number }}</span></td>
+                        <td class="text-danger fw-bold">{{ c.cancellation_reason }}</td>
+                        <td>{{ "%.2f"|format(c.total_price) }} ج.م</td>
+                        <td class="text-success fw-bold">{{ "%.2f"|format(c.refund_amount) }} ج.م</td>
+                        <td class="small text-muted">{{ c.cancelled_at }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="8" class="py-5 text-muted">لا توجد أي عمليات إلغاء مسجلة في حسابك.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

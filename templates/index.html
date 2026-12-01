@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="hero-section">
+    <div class="container text-center">
+        <h1 class="display-5 fw-bold mb-3">سافر حول العالم بكل سهولة وأمان</h1>
+        <p class="lead text-light opacity-75">احجز رحلتك القادمة، اختر مقعدك المفضل على الطائرة، واحصل على تذكرتك الفورية</p>
+
+        <div class="search-box text-end">
+            <form action="{{ url_for('flights.search') }}" method="GET" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label fw-bold"><i class="fa-solid fa-plane-departure text-primary me-1"></i> مطار المغادرة</label>
+                    <select name="origin_id" class="form-select form-select-lg">
+                        <option value="">كل المطارات</option>
+                        {% for airport in airports %}
+                        <option value="{{ airport.id }}">{{ airport.city }} ({{ airport.airport_code }}) - {{ airport.airport_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-bold"><i class="fa-solid fa-plane-arrival text-primary me-1"></i> مطار الوصول</label>
+                    <select name="dest_id" class="form-select form-select-lg">
+                        <option value="">كل الوجهات</option>
+                        {% for airport in airports %}
+                        <option value="{{ airport.id }}">{{ airport.city }} ({{ airport.airport_code }}) - {{ airport.airport_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label fw-bold"><i class="fa-regular fa-calendar text-primary me-1"></i> تاريخ السفر</label>
+                    <input type="date" name="date" class="form-control form-control-lg">
+                </div>
+                <div class="col-md-2 d-grid">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> بحث
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold text-dark"><i class="fa-solid fa-fire text-warning me-2"></i>أحدث الرحلات المتاحة</h3>
+        <a href="{{ url_for('flights.search') }}" class="btn btn-outline-primary">عرض جميع الرحلات</a>
+    </div>
+
+    <div class="row g-4">
+        {% for f in flights %}
+        <div class="col-md-4">
+            <div class="card flight-card h-100 p-3">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-primary fs-6">{{ f.airline_name }}</span>
+                    <span class="text-muted fw-bold">{{ f.flight_number }}</span>
+                </div>
+                <div class="text-center my-2">
+                    <div class="d-flex justify-content-around align-items-center">
+                        <div>
+                            <h4 class="fw-bold mb-0">{{ f.origin_code }}</h4>
+                            <small class="text-muted">{{ f.origin_city }}</small>
+                        </div>
+                        <i class="fa-solid fa-plane text-primary fs-4"></i>
+                        <div>
+                            <h4 class="fw-bold mb-0">{{ f.dest_code }}</h4>
+                            <small class="text-muted">{{ f.dest_city }}</small>
+                        </div>
+                    </div>
+                </div>
+                <hr>
+                <div class="small text-muted mb-3">
+                    <div><i class="fa-regular fa-clock me-1"></i> الإقلاع: {{ f.departure_time }}</div>
+                    <div><i class="fa-solid fa-jet-fighter me-1"></i> الطائرة: {{ f.aircraft_model }}</div>
+                    <div><i class="fa-solid fa-chair me-1"></i> المقاعد المتاحة: <strong class="text-success">{{ f.available_seats }}</strong></div>
+                </div>
+                <div class="mt-auto d-flex justify-content-between align-items-center">
+                    <span class="fs-5 fw-bold text-primary">{{ "%.0f"|format(f.base_price) }} ج.م</span>
+                    <a href="{{ url_for('bookings.book_flight', flight_id=f.id) }}" class="btn btn-primary">احجز الآن</a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12 text-center py-5">
+            <p class="text-muted fs-5">لا توجد رحلات متاحة حالياً.</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+{% endblock %}
+

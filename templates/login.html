@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .login-bg-wrapper {
+        background: linear-gradient(135deg, rgba(11, 19, 43, 0.85), rgba(15, 76, 129, 0.78)),
+                    url('https://images.unsplash.com/photo-1569154941061-e231b4725ef1?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat fixed;
+        min-height: 85vh;
+        display: flex;
+        align-items: center;
+        padding: 45px 0;
+        border-radius: 0 0 35px 35px;
+    }
+
+    .glass-card {
+        background: rgba(255, 255, 255, 0.94);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-tagline {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        letter-spacing: 0.5px;
+    }
+
+    .plane-float {
+        display: inline-block;
+        animation: takeOff 3s ease-in-out infinite alternate;
+    }
+
+    @keyframes takeOff {
+        from { transform: translateY(0px) rotate(-5deg); }
+        to { transform: translateY(-8px) rotate(3deg); }
+    }
+</style>
+
+<div class="login-bg-wrapper">
+    <div class="container">
+        <!-- شعار الشركة والجملة الترحيبية بالإنجليزي -->
+        <div class="text-center text-white mb-5">
+            <div class="mb-2">
+                <i class="fa-solid fa-plane-departure text-warning display-4 plane-float"></i>
+            </div>
+            <h1 class="fw-bold display-5 mb-2" style="letter-spacing: 1px;">Zika Airlines</h1>
+            <p class="lead fw-semibold text-info brand-tagline mb-1" dir="ltr">
+                "Fly Beyond Boundaries with Zika Airlines — You Are Always in Safe Hands."
+            </p>
+            <small class="text-light opacity-75">بوابة السفر الذكية — سجّل دخولك الآن لحجز رحلتك القادمة</small>
+        </div>
+
+        <div class="row justify-content-center g-4">
+            <!-- تسجيل الدخول برقم الهاتف -->
+            <div class="col-md-5">
+                <div class="card glass-card p-4 rounded-4 h-100">
+                    <h4 class="fw-bold text-primary mb-3">
+                        <i class="fa-solid fa-mobile-screen-button me-2"></i>تسجيل الدخول برقم الهاتف
+                    </h4>
+                    <p class="text-muted small">أدخل رقم هاتفك المسجل لاستلام رسالة SMS بكود الدخول المكون من 4 أرقام.</p>
+                    <form method="POST">
+                        <input type="hidden" name="action" value="send_otp">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">رقم الهاتف المحمول</label>
+                            <input type="text" name="phone" class="form-control form-control-lg text-center fw-bold" maxlength="11" pattern="^(010|011|012|015)[0-9]{8}$" required placeholder="010xxxxxxxx">
+                            <div class="form-text">يجب أن يبدأ بـ 010 أو 011 أو 012 أو 015 (11 رقم).</div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="fa-solid fa-paper-plane me-1"></i> إرسال كود SMS
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- إنشاء حساب جديد -->
+            <div class="col-md-5">
+                <div class="card glass-card p-4 rounded-4 h-100">
+                    <h4 class="fw-bold text-success mb-3">
+                        <i class="fa-solid fa-user-plus me-2"></i>إنشاء حساب مسافر جديد
+                    </h4>
+                    <form method="POST">
+                        <input type="hidden" name="action" value="register">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">الاسم بالكامل</label>
+                            <input type="text" name="full_name" class="form-control" required placeholder="زكي محمود زكي">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">البريد الإلكتروني</label>
+                            <input type="email" name="email" class="form-control" required placeholder="zika@mail.com">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">رقم الهاتف (11 رقم)</label>
+                            <input type="text" name="phone" class="form-control" maxlength="11" pattern="^(010|011|012|015)[0-9]{8}$" required placeholder="01012345678">
+                        </div>
+                        <button type="submit" class="btn btn-success btn-lg w-100">تسجيل الحساب</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
